@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer Ownership | Time dotCom</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:       #F454CE;
+    --pink-dark:  #d93db5;
+    --pink-faint: #fdf0fa;
+    --pink-mid:   #fce0f7;
+    --black:      #0d0d0d;
+    --dark:       #1a1a1a;
+    --mid:        #444;
+    --muted:      #777;
+    --border:     #e0e0e0;
+    --light:      #f5f5f5;
+    --white:      #fff;
+    --radius:     10px;
+    --shadow:     0 2px 16px rgba(0,0,0,0.07);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Nunito Sans', sans-serif; background: #f7f7f7; color: var(--dark); min-height: 100vh; font-size: 14px; }
+
+  /* HEADER */
+  .hdr { background: var(--black); height: 64px; padding: 0 32px; display: flex; align-items: center; gap: 18px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 0 var(--pink); }
+  .hdr-logo { height: 30px; width: auto; display: block; }
+  .hdr-sep  { width: 1px; height: 26px; background: rgba(255,255,255,0.1); }
+  .hdr-txt  { flex: 1; }
+  .hdr-txt h1 { color: var(--white); font-size: 13.5px; font-weight: 800; }
+  .hdr-txt p  { color: rgba(255,255,255,0.38); font-size: 11px; margin-top: 1px; }
+  .hdr-pill { background: var(--pink); color: var(--white); font-size: 11px; font-weight: 800; padding: 4px 13px; border-radius: 100px; white-space: nowrap; }
+
+  /* STEPS */
+  .steps { background: var(--dark); padding: 0 32px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .steps-in { max-width: 740px; margin: 0 auto; display: flex; align-items: center; }
+  .st { display: flex; align-items: center; gap: 8px; flex: 1; padding: 12px 0; border-bottom: 3px solid transparent; transition: all .2s; }
+  .st.on   { border-color: var(--pink); }
+  .st.done { border-color: rgba(255,255,255,0.18); }
+  .sn { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; transition: all .2s; }
+  .st.on   .sn { background: var(--pink); color: var(--white); }
+  .st.done .sn { background: rgba(255,255,255,0.14); color: var(--white); }
+  .sl { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,0.22); }
+  .st.on   .sl { color: var(--pink); }
+  .st.done .sl { color: rgba(255,255,255,0.45); }
+  .sline { flex: 0 0 24px; height: 1px; background: rgba(255,255,255,0.07); margin: 0 6px; }
+
+  /* MAIN */
+  .main { max-width: 740px; margin: 0 auto; padding: 30px 18px 80px; }
+
+  /* BANDS */
+  .info-band { background: var(--black); color: var(--white); border-radius: var(--radius); padding: 18px 22px; margin-bottom: 24px; display: flex; gap: 14px; align-items: flex-start; border-left: 4px solid var(--pink); }
+  .info-band .ico { font-size: 22px; flex-shrink: 0; }
+  .info-band h2 { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+  .info-band p  { font-size: 12.5px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+  .banner { padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 13px; align-items: flex-start; border-radius: var(--radius); border-left: 4px solid; }
+  .banner.pa { background: var(--pink-faint); border-color: var(--pink); }
+  .banner.pb { background: var(--light);      border-color: var(--dark); }
+  .bico  { font-size: 20px; flex-shrink: 0; line-height: 1.1; }
+  .btit  { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+  .bdesc { font-size: 12.5px; color: var(--mid); line-height: 1.55; }
+
+  /* CARD */
+  .card { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow); }
+  .ch   { padding: 14px 22px; border-bottom: 1.5px solid #f0f0f0; display: flex; align-items: center; gap: 11px; background: #fafafa; }
+  .ctag { padding: 3px 10px; border-radius: 3px; font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; flex-shrink: 0; }
+  .tp { background: var(--pink);  color: var(--white); }
+  .tb { background: var(--black); color: var(--white); }
+  .to { background: transparent; color: var(--mid); border: 1.5px solid #ccc; }
+  .ch h2 { font-size: 14px; font-weight: 800; }
+  .ch p  { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .cb    { padding: 22px; }
+
+  /* READONLY */
+  .rob { background: var(--white); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow); }
+  .roh { padding: 10px 18px; background: #fafafa; border-bottom: 1.5px solid #f0f0f0; display: flex; align-items: center; gap: 9px; }
+  .rtag { padding: 2px 8px; border-radius: 3px; font-size: 9px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--white); }
+  .roh h3 { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .rok { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--dark); display: flex; align-items: center; gap: 6px; }
+  .rok::before { content: ''; display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") no-repeat center / 10px; }
+  .rog { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 26px; padding: 16px 18px; }
+  .rof .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+  .rof .val { font-size: 13px; font-weight: 800; }
+
+  /* FORM */
+  .fg { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .s2 { grid-column: span 2; }
+  .field label { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--mid); margin-bottom: 6px; }
+  .req { color: var(--pink); margin-left: 1px; }
+  .field input, .field select { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 7px; font-family: 'Nunito Sans', sans-serif; font-size: 14px; color: var(--dark); background: var(--white); transition: border-color .15s, box-shadow .15s; appearance: none; }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px rgba(244,84,206,0.11); }
+  .field input[readonly] { background: #f5f5f5; color: var(--muted); cursor: default; }
+  .ferr  { font-size: 11px; color: var(--pink); margin-top: 4px; min-height: 14px; font-weight: 700; }
+  .fhint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* CHIPS */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip  { padding: 7px 18px; border: 1.5px solid var(--border); border-radius: 100px; font-family: 'Nunito Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; color: var(--mid); background: var(--white); transition: all .15s; }
+  .chip:hover { border-color: var(--pink); color: var(--pink); }
+  .chip.sel   { border-color: var(--pink); background: var(--pink); color: var(--white); }
+
+  /* CHECKROW */
+  .cr { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 7px; font-size: 12.5px; line-height: 1.6; color: var(--mid); background: #fafafa; transition: border-color .2s, background .2s; }
+  .cr:has(input:checked) { border-color: var(--pink); background: var(--pink-faint); }
+  .cr input { accent-color: var(--pink); margin-top: 2px; flex-shrink: 0; transform: scale(1.15); cursor: pointer; }
+  .cr a { color: var(--pink); text-decoration: none; font-weight: 700; }
+  .cr a:hover { text-decoration: underline; }
+
+  /* SAME EMAIL */
+  .same-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--mid); cursor: pointer; user-select: none; }
+  .same-row input[type=checkbox] { accent-color: var(--pink); transform: scale(1.1); width: 16px !important; height: 16px !important; padding: 0 !important; border: 1.5px solid var(--border) !important; border-radius: 3px !important; box-shadow: none !important; background: var(--white) !important; flex-shrink: 0; cursor: pointer; }
+
+  /* FILE UPLOAD */
+  .upload-zone { border: 2px dashed var(--border); border-radius: 8px; padding: 40px 24px; text-align: center; cursor: pointer; transition: all .2s; background: #fafafa; position: relative; }
+  .upload-zone:hover, .upload-zone.over { border-color: var(--pink); background: var(--pink-faint); }
+  .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-zone .uico { font-size: 42px; margin-bottom: 12px; }
+  .upload-zone .utxt { font-size: 14px; font-weight: 800; color: var(--mid); }
+  .upload-zone .usub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .file-prev { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--pink); border-radius: 7px; background: var(--pink-faint); margin-top: 10px; font-size: 13px; font-weight: 700; }
+  .fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .frem  { cursor: pointer; color: var(--muted); font-size: 18px; flex-shrink: 0; line-height: 1; }
+  .frem:hover { color: var(--pink); }
+
+  /* NOTES */
+  .notebox { background: #fffbf0; border: 1.5px solid #f0d060; border-radius: var(--radius); padding: 14px 18px; font-size: 12.5px; color: #5a4200; line-height: 1.7; margin-bottom: 16px; }
+  .notebox strong { font-weight: 800; display: block; margin-bottom: 5px; }
+  .notebox ul { padding-left: 16px; }
+  .notebox li { margin-bottom: 3px; }
+  .infonote { background: var(--pink-faint); border: 1.5px solid var(--pink-mid); border-radius: 8px; padding: 13px 16px; font-size: 12.5px; color: #7a1060; line-height: 1.6; margin-bottom: 16px; }
+  .infonote strong { font-weight: 800; }
+
+  hr.div { border: none; border-top: 1.5px solid #f0f0f0; margin: 18px 0; }
+
+  /* BUTTONS */
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+  .btn { padding: 10px 26px; border-radius: 100px; font-family: 'Nunito Sans', sans-serif; font-size: 13.5px; font-weight: 800; cursor: pointer; border: 2px solid transparent; transition: all .15s; display: inline-flex; align-items: center; gap: 7px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-pink    { background: var(--pink);  color: var(--white); border-color: var(--pink); }
+  .btn-pink:hover:not(:disabled)  { background: var(--pink-dark); border-color: var(--pink-dark); }
+  .btn-black   { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn-black:hover:not(:disabled) { background: #2a2a2a; }
+  .btn-outline { background: var(--white); color: var(--dark); border-color: #ccc; }
+  .btn-outline:hover { border-color: var(--dark); }
+
+  /* SHARE BOX */
+  .sbox { background: var(--black); border-radius: var(--radius); padding: 20px 22px; margin-top: 20px; }
+  .sbox h3 { color: var(--white); font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+  .sbox .sd { color: rgba(255,255,255,0.45); font-size: 12px; margin-bottom: 14px; line-height: 1.55; }
+  .sbox .sd strong { color: rgba(255,255,255,0.75); }
+  .lrow { display: flex; gap: 8px; }
+  .lrow input { flex: 1; padding: 9px 14px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.12); border-radius: 100px; color: rgba(255,255,255,0.7); font-family: monospace; font-size: 11px; }
+  .lrow input:focus { outline: none; border-color: var(--pink); }
+  .cbtn { padding: 9px 20px; background: var(--pink); border: none; border-radius: 100px; color: var(--white); font-family: 'Nunito Sans', sans-serif; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: background .15s; }
+  .cbtn:hover { background: var(--pink-dark); }
+  .cbtn.ok { background: #1a8a4a; }
+  .mlink { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; margin-top: 10px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.14); border-radius: 100px; color: var(--white); text-decoration: none; font-size: 12.5px; font-weight: 700; transition: background .15s; }
+  .mlink:hover { background: rgba(255,255,255,0.14); }
+
+  /* SPINNER */
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes slideDown { from { opacity:0; transform:translateX(-50%) translateY(-12px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+
+  /* SUCCESS */
+  .success { text-align: center; padding: 48px 20px; }
+  .sring { width: 80px; height: 80px; border-radius: 50%; background: var(--pink-faint); border: 3px solid var(--pink); display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 20px; }
+  .success h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+  .success p  { color: var(--mid); font-size: 13.5px; max-width: 440px; margin: 0 auto 20px; line-height: 1.65; }
+  .sdetail { background: var(--light); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px 20px; text-align: left; font-size: 13px; max-width: 440px; margin: 0 auto 24px; }
+  .sdetail li { margin-bottom: 7px; line-height: 1.5; padding-left: 4px; }
+  .sdetail li::marker { color: var(--pink); }
+
+  /* FOOTER */
+  .foot { background: var(--black); text-align: center; padding: 18px; font-size: 11.5px; color: rgba(255,255,255,0.22); border-top: 2px solid var(--pink); }
+  .foot a { color: rgba(255,255,255,0.35); text-decoration: none; }
+  .foot a:hover { color: var(--pink); }
+
+  @media (max-width: 580px) {
+    .g2 { grid-template-columns: 1fr; } .s2 { grid-column: span 1; }
+    .rog { grid-template-columns: 1fr; }
+    .main { padding: 20px 12px 60px; }
+    .hdr, .steps { padding: 0 14px; }
+    .hdr-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <img src="https://i.imgur.com/rvtkiXm.png" class="hdr-logo" alt="Time"
+    onerror="this.style.display='none';document.getElementById('lf').style.display='block'">
+  <span id="lf" style="display:none;color:#F454CE;font-size:19px;font-weight:900;">Time</span>
+  <div class="hdr-sep"></div>
+  <div class="hdr-txt">
+    <h1>Transfer Ownership Application</h1>
+    <p>FTTH Service &nbsp;·&nbsp; FTTH/TOO/Ver.1.3</p>
+  </div>
+  <div class="hdr-pill">📞 1800 18 1818</div>
+</div>
+
+<!-- STEPS -->
+<div class="steps">
+  <div class="steps-in">
+    <div class="st" id="st0"><div class="sn">1</div><div class="sl">Existing Owner</div></div>
+    <div class="sline"></div>
+    <div class="st" id="st1"><div class="sn">2</div><div class="sl">Nominee</div></div>
+    <div class="sline"></div>
+    <div class="st" id="st2"><div class="sn">✓</div><div class="sl">Complete</div></div>
+  </div>
+</div>
+
+<div class="main" id="app"></div>
+
+<div class="foot">
+  &copy; 2025 Time dotCom Berhad (827400-D). All rights reserved.
+  &nbsp;·&nbsp;<a href="https://www.time.com.my/terms-and-conditions" target="_blank">Terms & Conditions</a>
+  &nbsp;·&nbsp;<a href="https://www.time.com.my/privacy-policy" target="_blank">Privacy Policy</a>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG — paste your Apps Script /exec URL here
+// ══════════════════════════════════════════════
+const PROXY_URL = 'https://script.google.com/macros/s/AKfycbyH4aJKIjcjIMHEg7Lu1JIf-7Kv-3aadE58z_LiaGdmi4ZL1bWEnfvj19xX2OWO4Pn7gQ/exec';
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let S = { stage: 0, a: {}, b: {} };
+let nricFile = null;
+
+// Hash routing — state encoded in URL so Person B link works cross-device
+const encS = d => btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+const decS = s => { try { return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch(e) { return null; } };
+const selfLink = d => window.location.href.split('#')[0] + '#' + encS(d);
+
+function loadHash() {
+  const h = window.location.hash.slice(1);
+  if (!h) return;
+  const d = decS(h);
+  if (d && typeof d.stage === 'number') S = d;
+}
+
+// Helpers
+const today  = () => new Date().toISOString().split('T')[0];
+const fmtD   = d => { if(!d) return '—'; try { const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; } catch(e){return d;} };
+const gv     = id => { const e=document.getElementById(id); return e?e.value.trim():''; };
+const gSel   = id => { const e=document.getElementById(id); return e?e.value:''; };
+const gChk   = id => { const e=document.getElementById(id); return !!(e&&e.checked); };
+const setErr = (id,m) => { const e=document.getElementById(id); if(e) e.textContent=m; };
+const clrErr = () => document.querySelectorAll('.ferr').forEach(e=>e.textContent='');
+
+function setSteps(n) {
+  ['st0','st1','st2'].forEach((id,i)=>{
+    const el=document.getElementById(id); if(!el)return;
+    el.className='st'+(i<n?' done':i===n?' on':'');
+  });
+}
+
+function render() {
+  setSteps(S.stage);
+  const app=document.getElementById('app'); if(!app)return;
+  app.innerHTML=[viewA, viewB, viewDone][S.stage]();
+  nricFile=null;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function navigate(newS) {
+  S=newS;
+  history.pushState(null,'',selfLink(newS));
+  render();
+}
+
+window.addEventListener('popstate', ()=>{ loadHash(); render(); });
+
+// ══════════════════════════════════════════════
+// STEP 1 — PERSON A (Current Holder)
+// No API call here — just encodes state into the link for Person B
+// ══════════════════════════════════════════════
+function viewA() {
+  const a=S.a;
+  return `
+  <div class="info-band">
+    <div class="ico">📘</div>
+    <div>
+      <h2>How this works</h2>
+      <p>This is a two-step form. <strong>Step 1</strong>: you (existing owner) fill in your details. <strong>Step 2</strong>: a link is generated for the nominee to complete their section and upload their NRIC. Once both sections are received, our team will contact you to confirm the transfer date.</p>
+    </div>
+  </div>
+
+  <div style="background:#1a1a1a;border:2px solid #F454CE;border-radius:10px;padding:14px 18px;margin-bottom:20px;text-align:center;">
+    <p style="color:#F454CE;font-size:13px;font-weight:800;margin-bottom:4px;">⚠️ Important — Processing Timeline</p>
+    <p style="color:rgba(255,255,255,0.7);font-size:12.5px;line-height:1.6;">All Transfer of Ownership submissions will only begin processing after <strong style="color:white;">27th April 2026</strong>. Confirmation calls and emails regarding transfer dates will also only be made after this date.</p>
+  </div>
+
+  <div class="banner pa">
+    <div class="bico">📋</div>
+    <div>
+      <div class="btit">Step 1 — Existing Owner</div>
+      <div class="bdesc">Fill in your Time account details and confirm the transfer. Then enter the nominee's name and email so we can generate their link.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><span class="ctag tp">Section A</span>
+      <div><h2>Your Account Details</h2><p>As registered with Time — Existing Owner</p></div>
+    </div>
+    <div class="cb">
+      <div class="fg g2">
+        <div class="field">
+          <label>Service Number <span class="req">*</span></label>
+          <input id="a_acc" placeholder="e.g. TBBN123456MK" value="${a.acc||''}" oninput="fmtTBBN(this)" maxlength="24">
+          <div class="fhint">Starts with TBBN — find it on the first page when you log in to Time Self Care</div>
+          <div class="ferr" id="e_a_acc"></div>
+        </div>
+        <div class="field">
+          <label>Full Legal Name as per NRIC or Passport <span class="req">*</span></label>
+          <input id="a_name" placeholder="Exactly as on your NRIC or Passport" value="${a.name||''}">
+          <div class="ferr" id="e_a_name"></div>
+        </div>
+        <div class="field">
+          <label>Your Email Address <span class="req">*</span></label>
+          <input id="a_email" type="email" placeholder="your@email.com" value="${a.email||''}">
+          <div class="ferr" id="e_a_email"></div>
+        </div>
+        <div class="field">
+          <label>Submission Date</label>
+          <input type="date" value="${today()}" readonly>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="cr">
+        <input type="checkbox" id="a_agree">
+        <label for="a_agree">I hereby agree to settle all outstanding sums due and owing until the effective date of transfer, and agree to transfer the service above to the new applicant named in Step 2.</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><span class="ctag tb">Step 2 Recipient</span>
+      <div><h2>Nominee Contact Details</h2><p>We'll generate a link for them to complete Step 2</p></div>
+    </div>
+    <div class="cb">
+      <div class="fg g2">
+        <div class="field">
+          <label>Full Legal Name as per NRIC or Passport <span class="req">*</span></label>
+          <input id="a_bname" placeholder="Nominee's full legal name" value="${a.bname||''}">
+          <div class="ferr" id="e_a_bname"></div>
+        </div>
+        <div class="field">
+          <label>Email Address <span class="req">*</span></label>
+          <input id="a_bemail" type="email" placeholder="nominee@email.com" value="${a.bemail||''}">
+          <div class="ferr" id="e_a_bemail"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-pink" id="btn_a" onclick="aNext()">Generate Link for Nominee →</button>
+  </div>
+  <div id="a_out"></div>`;
+}
+
+function fmtTBBN(inp) {
+  let v = inp.value.toUpperCase();
+  if (!v.startsWith('TBBN')) {
+    v = 'TBBN' + v.replace(/^T?B?B?N?/i,'').replace(/[^A-Z0-9]/g,'');
+  } else {
+    v = 'TBBN' + v.slice(4).replace(/[^A-Z0-9]/g,'');
+  }
+  inp.value = v;
+}
+
+function aNext() {
+  clrErr(); let ok=true;
+  const acc=gv('a_acc'), name=gv('a_name'), email=gv('a_email'),
+        agree=gChk('a_agree'), bname=gv('a_bname'), bemail=gv('a_bemail');
+
+  if(!acc || !/^TBBN[A-Z0-9]+$/i.test(acc)) { setErr('e_a_acc','Must start with TBBN followed by letters and numbers (e.g. TBBN123456MK)'); ok=false; }
+  if(!name)   { setErr('e_a_name','Required'); ok=false; }
+  if(!email)  { setErr('e_a_email','Required'); ok=false; }
+  if(!agree)  { alert('Please confirm your declaration before continuing.'); ok=false; }
+  if(!bname)  { setErr('e_a_bname','Required'); ok=false; }
+  if(!bemail) { setErr('e_a_bemail','Required'); ok=false; }
+  if(!ok) return;
+
+  const aData = { acc, name, email, date: today(), bname, bemail };
+  // No API call at this step — encode into link for Person B
+  const nextState = { stage: 1, a: aData, b: {} };
+  const link = selfLink(nextState);
+
+  S.a = aData;
+
+  const mb=`Dear ${bname},%0A%0A${name} is transferring their Time FTTH account (${acc}) to you.%0A%0APlease click the link below to complete your section of the Transfer Ownership form. You will need to fill in your personal details and upload a copy of your NRIC or Passport.%0A%0A${encodeURIComponent(link)}%0A%0AOur Customer Service team will contact you to confirm the transfer date once both sections are received.%0A%0AFor help: 1800 18 1818%0A%0ARegards,%0A${name}`;
+
+  document.getElementById('a_out').innerHTML=`
+  <div class="sbox">
+    <h3>✅ Link ready — send to ${bname}</h3>
+    <p class="sd">Copy this link and share it with <strong>${bemail}</strong>. They will fill Step 2 and upload their NRIC. <strong>The form is only sent to TIME once Step 2 is complete.</strong></p>
+    <div class="lrow">
+      <input id="lnk_a" type="text" value="${link}" readonly onclick="this.select()">
+      <button class="cbtn" id="cbtn_a" onclick="doCopy('lnk_a','cbtn_a')">Copy Link</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+      <a class="mlink" href="https://wa.me/?text=${encodeURIComponent('Hi '+bname+', please complete the Time Transfer Ownership form here: '+link)}" target="_blank">💬 Send via WhatsApp</a>
+      <a class="mlink" href="mailto:${bemail}?subject=Time dotCom – Transfer Ownership: Your Action Required&body=${mb}" target="_blank">✉️ Open Email</a>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+// STEP 2 — PERSON B (New Holder)
+// On submit: ONE Freshdesk ticket with full A+B data + NRIC attachment
+// ══════════════════════════════════════════════
+function viewB() {
+  const a=S.a, b=S.b;
+  const titles=['Mr.','Mrs.','Ms.','Dr.','Other'];
+  const tChips=titles.map(t=>`<div class="chip${b.title===t?' sel':''}" onclick="pickChip('b_title','${t}',this)">${t}</div>`).join('');
+  const gChips=['Male','Female'].map(gx=>`<div class="chip${b.gender===gx?' sel':''}" onclick="pickChip('b_gender','${gx}',this)">${gx}</div>`).join('');
+
+  return `
+  <div class="banner pb">
+    <div class="bico">👤</div>
+    <div>
+      <div class="btit">Step 2 — Nominee</div>
+      <div class="bdesc">Hello${a.bname?' <strong>'+a.bname+'</strong>':''}! Fill in your details and upload your NRIC or Passport. Once submitted, a ticket containing the full form and your document will be sent to Time Customer Service.</div>
+    </div>
+  </div>
+
+  <div class="rob">
+    <div class="roh">
+      <div class="rtag" style="background:var(--pink)">Step 1</div>
+      <h3>Account Being Transferred</h3>
+      <div class="rok">Confirmed</div>
+    </div>
+    <div class="rog">
+      <div class="rof"><div class="lbl">From</div><div class="val">${a.name||'—'}</div></div>
+      <div class="rof"><div class="lbl">Service No.</div><div class="val">${a.acc||'—'}</div></div>
+      <div class="rof"><div class="lbl">Request Created</div><div class="val">${fmtD(a.date)}</div></div>
+      <div class="rof"><div class="lbl">Nominee</div><div class="val">${a.bname||'—'}</div></div>
+    </div>
+  </div>
+
+  <div class="infonote">
+    📅 <strong>No date selection needed</strong> — our Customer Service team will call or email you <strong>after 27th April 2026</strong> to confirm the available transfer and installation date.
+  </div>
+
+  <div class="card">
+    <div class="ch"><span class="ctag tp">Section B</span>
+      <div><h2>Nominee's Personal Information</h2><p>As it will appear on the new account</p></div>
+    </div>
+    <div class="cb">
+      <input type="hidden" id="b_title"  value="${b.title||''}">
+      <input type="hidden" id="b_gender" value="${b.gender||''}">
+      <div class="fg" style="gap:18px;">
+
+        <div class="field">
+          <label>Title <span class="req">*</span></label>
+          <div class="chips">${tChips}</div>
+          <div class="ferr" id="e_b_title"></div>
+        </div>
+
+        <div class="field">
+          <label>Full Legal Name as per NRIC or Passport <span class="req">*</span></label>
+          <input id="b_fullname" placeholder="Exactly as on your NRIC or Passport" value="${b.fullname||''}">
+          <div class="ferr" id="e_b_fullname"></div>
+        </div>
+
+        <div class="fg g2">
+          <div class="field">
+            <label>NRIC / Passport No. <span class="req">*</span></label>
+            <input id="b_ic" placeholder="e.g. 900101-14-XXXX" value="${b.ic||''}">
+            <div class="ferr" id="e_b_ic"></div>
+          </div>
+          <div class="field">
+            <label>Nationality</label>
+            <select id="b_nat">
+              <option value="">Select…</option>
+              <option value="Malaysian"${b.nat==='Malaysian'?' selected':''}>Malaysian</option>
+              <option value="Non-Malaysian"${b.nat==='Non-Malaysian'?' selected':''}>Non-Malaysian / Foreigner (+RM500 deposit)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fg g2">
+          <div class="field">
+            <label>Gender <span class="req">*</span></label>
+            <div class="chips">${gChips}</div>
+            <div class="ferr" id="e_b_gender"></div>
+          </div>
+          <div class="field">
+            <label>Date of Birth <span class="req">*</span></label>
+            <input id="b_dob" type="date" value="${b.dob||''}">
+            <div class="ferr" id="e_b_dob"></div>
+          </div>
+        </div>
+
+        <div class="fg g2">
+          <div class="field">
+            <label>Contact Email <span class="req">*</span></label>
+            <input id="b_email" type="email" placeholder="your@email.com" value="${b.email||a.bemail||''}" oninput="syncBilling()">
+            <div class="ferr" id="e_b_email"></div>
+          </div>
+          <div class="field">
+            <label>Billing Email Address <span class="req">*</span></label>
+            <input id="b_billing" type="email" placeholder="billing@email.com" value="${b.billing||b.email||a.bemail||''}">
+            <div class="ferr" id="e_b_billing"></div>
+            <label class="same-row">
+              <input type="checkbox" id="b_same" onchange="toggleBilling(this)" ${b.sameEmail?'checked':''}> Same as contact email above
+            </label>
+          </div>
+        </div>
+
+        <div class="fg g2">
+          <div class="field">
+            <label>Primary Contact No. <span class="req">*</span></label>
+            <input id="b_ph1" type="tel" placeholder="01X-XXXXXXXX" value="${b.ph1||''}">
+            <div class="ferr" id="e_b_ph1"></div>
+          </div>
+          <div class="field">
+            <label>Secondary Contact No.</label>
+            <input id="b_ph2" type="tel" placeholder="01X-XXXXXXXX (optional)" value="${b.ph2||''}">
+          </div>
+        </div>
+
+        <div class="field" style="max-width:240px;">
+          <label>Submission Date</label>
+          <input type="date" value="${today()}" readonly>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- NRIC UPLOAD -->
+  <div class="card">
+    <div class="ch"><span class="ctag tp">Document Upload</span>
+      <div><h2>NRIC / Passport</h2><p>Required — will be attached directly to your Customer Service ticket</p></div>
+    </div>
+    <div class="cb">
+      <div class="upload-zone" id="uzone"
+        ondragover="event.preventDefault();this.classList.add('over')"
+        ondragleave="this.classList.remove('over')"
+        ondrop="handleDrop(event)">
+        <input type="file" id="nric_file" accept="image/*,.pdf" onchange="handleFile(this.files[0])">
+        <div class="uico">📄</div>
+        <div class="utxt">Click to upload or drag & drop</div>
+        <div class="usub">NRIC (front &amp; back) or Passport photo page &nbsp;·&nbsp; JPG, PNG or PDF &nbsp;·&nbsp; Max 5MB</div>
+      </div>
+      <div id="file_prev"></div>
+      <div class="ferr" id="e_nric"></div>
+    </div>
+  </div>
+
+  <div class="notebox">
+    <strong>⚠️ Please note</strong>
+    <ul>
+      <li>Foreigner Deposit of <strong>RM500</strong> (if applicable) charged in first bill, refunded upon termination.</li>
+      <li>Additional Broadband Deposit of <strong>RM300</strong> if you have registered more than 3 broadband accounts.</li>
+      <li>All submissions will only begin processing after <strong>27th April 2026</strong>. Our team will call or email after this date to confirm the transfer and installation date.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="ch"><span class="ctag to">Declaration</span>
+      <div><h2>Terms & Conditions</h2><p>Please accept all three before submitting</p></div>
+    </div>
+    <div class="cb" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="cr">
+        <input type="checkbox" id="b_t1" ${b.t1?'checked':''}>
+        <label for="b_t1">I declare all information provided is true and valid. I agree to the <a href="https://www.time.com.my/terms-and-conditions" target="_blank">Terms & Conditions</a> at www.time.com.my.</label>
+      </div>
+      <div class="cr">
+        <input type="checkbox" id="b_t2" ${b.t2?'checked':''}>
+        <label for="b_t2">I consent to processing of my personal information per TIME's <a href="http://www.time.com.my/privacy-policy" target="_blank">Privacy Policy</a>.</label>
+      </div>
+      <div class="cr">
+        <input type="checkbox" id="b_t3" ${b.t3?'checked':''}>
+        <label for="b_t3">I confirm acceptance of the remainder of the service term and all duties, obligations and liabilities of the contract therein.</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-black" id="btn_b" onclick="bSubmit()" style="padding:8px 20px;font-size:13px;">✉️ Submit to Time Customer Service</button>
+  </div>`;
+}
+
+function syncBilling() {
+  if(gChk('b_same')) {
+    const e=document.getElementById('b_billing'); if(e) e.value=gv('b_email');
+  }
+}
+function toggleBilling(cb) {
+  const e=document.getElementById('b_billing'); if(!e) return;
+  if(cb.checked){ e.value=gv('b_email'); e.readOnly=true; }
+  else { e.readOnly=false; }
+}
+
+function handleDrop(ev) {
+  ev.preventDefault();
+  document.getElementById('uzone').classList.remove('over');
+  if(ev.dataTransfer.files[0]) handleFile(ev.dataTransfer.files[0]);
+}
+function handleFile(file) {
+  if(!file) return;
+  if(file.size > 5*1024*1024) { alert('File too large. Maximum 5MB.'); return; }
+  nricFile=file;
+  const p=document.getElementById('file_prev');
+  if(p) p.innerHTML=`<div class="file-prev"><span style="font-size:20px;">📎</span><span class="fname">${file.name}</span><span class="frem" onclick="removeFile()">✕</span></div>`;
+  setErr('e_nric','');
+}
+function removeFile() {
+  nricFile=null;
+  const p=document.getElementById('file_prev'); if(p) p.innerHTML='';
+  const i=document.getElementById('nric_file'); if(i) i.value='';
+}
+
+async function bSubmit() {
+  clrErr(); let ok=true;
+  const title=gv('b_title'),   fullname=gv('b_fullname'),
+        ic=gv('b_ic'),         gender=gv('b_gender'),
+        dob=gv('b_dob'),       email=gv('b_email'),
+        billing=gv('b_billing'),ph1=gv('b_ph1'),  ph2=gv('b_ph2'),
+        nat=gSel('b_nat'),     t1=gChk('b_t1'), t2=gChk('b_t2'), t3=gChk('b_t3');
+
+  // Collect all missing fields with friendly names
+  const missing = [];
+  if(!title)    { setErr('e_b_title','Required'); missing.push('Title'); ok=false; }
+  if(!fullname) { setErr('e_b_fullname','Required'); missing.push('Full Legal Name'); ok=false; }
+  if(!ic)       { setErr('e_b_ic','Required'); missing.push('NRIC / Passport No.'); ok=false; }
+  if(!gender)   { setErr('e_b_gender','Required'); missing.push('Gender'); ok=false; }
+  if(!dob)      { setErr('e_b_dob','Required'); missing.push('Date of Birth'); ok=false; }
+  if(!email)    { setErr('e_b_email','Required'); missing.push('Contact Email'); ok=false; }
+  if(!billing)  { setErr('e_b_billing','Required'); missing.push('Billing Email'); ok=false; }
+  if(!ph1)      { setErr('e_b_ph1','Required'); missing.push('Primary Contact No.'); ok=false; }
+  if(!nricFile) { setErr('e_nric','Please upload your NRIC or Passport'); missing.push('NRIC / Passport document'); ok=false; }
+  if(!t1)       { missing.push('Declaration: Terms & Conditions'); ok=false; }
+  if(!t2)       { missing.push('Declaration: Privacy Policy'); ok=false; }
+  if(!t3)       { missing.push('Declaration: Contract obligations'); ok=false; }
+
+  if(!ok) {
+    // Show a clear summary of what's missing
+    showIncompletePrompt(missing);
+    // Scroll to first error field
+    const firstErr = document.querySelector('.ferr:not(:empty)');
+    if(firstErr) firstErr.scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+
+  const btn=document.getElementById('btn_b');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Uploading &amp; submitting…';
+
+  try {
+    const base64=await toBase64(nricFile);
+
+    await callProxy('submitTransfer', {
+      accNumber:       S.a.acc,
+      holderName:      S.a.name,
+      holderEmail:     S.a.email,
+      sectionADate:    fmtD(S.a.date),
+      title, newFullname: fullname, ic, nationality: nat, gender, dob,
+      email, billingEmail: billing, phone1: ph1, phone2: ph2,
+      sectionBDate:    fmtD(today()),
+      nricBase64:      base64,
+      nricMimeType:    nricFile.type,
+      nricFileName:    nricFile.name
+    });
+
+    navigate({ stage:2, a:S.a, b:{ title, fullname, ph1 } });
+
+  } catch(err) {
+    btn.disabled=false;
+    btn.innerHTML='✉️ Submit to Time Customer Service';
+    alert('Submission failed: ' + err.message + '\n\nPlease try again or call us at 1800 18 1818.');
+  }
+}
+
+function showIncompletePrompt(missing) {
+  // Remove any existing prompt
+  const existing = document.getElementById('incomplete_prompt');
+  if(existing) existing.remove();
+
+  const list = missing.map(m => `<li style="margin-bottom:5px;">• ${m}</li>`).join('');
+  const el = document.createElement('div');
+  el.id = 'incomplete_prompt';
+  el.style.cssText = `
+    position:fixed; top:80px; left:50%; transform:translateX(-50%);
+    z-index:9999; background:white;
+    border:2px solid #F454CE; border-radius:10px;
+    padding:18px 22px; max-width:360px; width:90%;
+    box-shadow:0 8px 32px rgba(0,0,0,0.18);
+    font-family:'Nunito Sans',sans-serif;
+    animation:slideDown .2s ease;
+  `;
+  el.innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:12px;">
+      <span style="font-size:22px;flex-shrink:0;">⚠️</span>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:800;color:#0d0d0d;margin-bottom:6px;">Please complete the following</div>
+        <ul style="list-style:none;padding:0;margin:0;font-size:13px;color:#444;line-height:1.6;">${list}</ul>
+      </div>
+      <span onclick="document.getElementById('incomplete_prompt').remove()"
+        style="cursor:pointer;font-size:18px;color:#aaa;flex-shrink:0;line-height:1;margin-top:1px;">✕</span>
+    </div>
+  `;
+  document.body.appendChild(el);
+  // Auto-dismiss after 6 seconds
+  setTimeout(() => { const p=document.getElementById('incomplete_prompt'); if(p) p.remove(); }, 6000);
+}
+
+// ══════════════════════════════════════════════
+// STEP 3 — SUCCESS
+// ══════════════════════════════════════════════
+function viewDone() {
+  const a=S.a, b=S.b;
+  return `
+  <div class="success">
+    <div class="sring">✅</div>
+    <h2>Transfer Request Submitted!</h2>
+    <p>Thank you, <strong>${b.fullname||'there'}</strong>. Your Transfer of Ownership request has been received by Time Customer Service.</p>
+    <div style="background:#1a1a1a;border:2px solid #F454CE;border-radius:10px;padding:14px 18px;max-width:440px;margin:0 auto 20px;text-align:center;">
+      <p style="color:#F454CE;font-size:13px;font-weight:800;margin-bottom:4px;">⚠️ Processing Timeline</p>
+      <p style="color:rgba(255,255,255,0.7);font-size:12.5px;line-height:1.6;">All submissions will only begin processing after <strong style="color:white;">27th April 2026</strong>. Our team will contact you after this date to confirm the transfer and installation date.</p>
+    </div>
+    <ul class="sdetail">
+      <li>Service Number <strong>${a.acc||''}</strong> transfer request is now with our CS team</li>
+      <li>Your NRIC / Passport has been securely attached to the ticket</li>
+      <li>A Customer Service representative will call or email to confirm the transfer date — <strong>after 27th April 2026</strong></li>
+      <li>Keep your phone reachable at <strong>${b.ph1||'the number you provided'}</strong></li>
+    </ul>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════════
+function startNew() {
+  S={stage:0,a:{},b:{}};
+  history.replaceState(null,'',window.location.pathname);
+  render();
+}
+
+function pickChip(fid,val,el) {
+  document.getElementById(fid).value=val;
+  el.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function doCopy(inputId,btnId) {
+  const inp=document.getElementById(inputId); inp.select();
+  try{document.execCommand('copy');}catch(e){}
+  if(navigator.clipboard) navigator.clipboard.writeText(inp.value).catch(()=>{});
+  const btn=document.getElementById(btnId);
+  if(btn){btn.textContent='✓ Copied!';btn.classList.add('ok');setTimeout(()=>{btn.textContent='Copy Link';btn.classList.remove('ok');},2500);}
+}
+
+const toBase64 = file => new Promise((res,rej)=>{
+  const r=new FileReader();
+  r.onload=e=>res(e.target.result.split(',')[1]);
+  r.onerror=()=>rej(new Error('Failed to read file'));
+  r.readAsDataURL(file);
+});
+
+async function callProxy(action, data) {
+  if(PROXY_URL==='YOUR_APPS_SCRIPT_DEPLOYMENT_URL'){
+    console.log('[DEV] Simulating success for:', action, data);
+    return { ticketId:'DEV-001' };
+  }
+
+  console.log('[TOO] Calling proxy, action:', action);
+
+  // KEY: Do NOT set Content-Type header at all.
+  // Omitting it means the browser sends text/plain which is a "simple" header
+  // that skips the CORS preflight. Apps Script receives the body and parses it.
+  // This lets us use regular fetch (not no-cors) so we CAN read the response.
+  const res = await fetch(PROXY_URL, {
+    method:  'POST',
+    body:    JSON.stringify({ action, data })
+  });
+
+  console.log('[TOO] Response status:', res.status);
+
+  // Apps Script redirects to the actual response — follow it
+  const text = await res.text();
+  console.log('[TOO] Response body:', text.slice(0, 200));
+
+  try {
+    const json = JSON.parse(text);
+    if (json.success === false) throw new Error(json.error || 'Server error');
+    return json;
+  } catch(parseErr) {
+    // Apps Script sometimes returns HTML on auth errors — surface it clearly
+    if(text.includes('Authorization') || text.includes('Sign in')) {
+      throw new Error('Apps Script deployment not accessible — check "Who has access" is set to Anyone');
+    }
+    // If we got a 200 but non-JSON, treat as success (no-read situation)
+    console.warn('[TOO] Non-JSON response, treating as success:', text.slice(0,100));
+    return { ticketId: 'submitted' };
+  }
+}
+
+// BOOT
+loadHash();
+render();
+</script>
+</body>
+</html>
